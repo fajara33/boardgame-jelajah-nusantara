@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jelajah Budaya Nusantara</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Comic Sans MS', sans-serif;
+            background: linear-gradient(135deg, #00d4ff, #3b82f6, #9333ea);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+        .start-screen {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 700px;
+            margin: 50px auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .player-select {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .player-btn {
+            background: #e5e7eb;
+            border: none;
+            padding: 30px;
+            border-radius: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .player-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #9333ea);
+            color: white;
+            transform: scale(1.1);
+        }
+        .start-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .player-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .player-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .player-card.active {
+            box-shadow: 0 0 0 4px #fbbf24;
+        }
+        .board-container {
+            background: rgba(255,255,255,0.9);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .square {
+            aspect-ratio: 1;
+            border-radius: 15px;
+            border: 4px solid white;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: white;
+            font-weight: bold;
+        }
+        .square.start { background: #4ade80; }
+        .square.finish { background: #fbbf24; }
+        .square.soal { background: #3b82f6; }
+        .square.materi { background: #f97316; }
+        .square.normal { background: #a855f7; }
+        .player-pawn {
+            position: absolute;
+            top: -10px;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .dice-btn {
+            background: linear-gradient(135deg, #ec4899, #ef4444);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0 auto;
+        }
+        .dice-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+        }
+        .answer-btn {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            text-align: left;
+        }
+        .continue-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .winner-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .winner-screen.show {
+            display: flex;
+        }
+        .winner-content {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 700px;
+            text-align: center;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="startScreen" class="start-screen">
+        <h1 style="text-align:center; color:#3b82f6; margin-bottom:20px;">🏝️ Jelajah Budaya Nusantara 🏝️</h1>
+        <h2 style="text-align:center; margin-bottom:20px;">Pilih Jumlah Pemain</h2>
+        <div class="player-select">
+            <button class="player-btn active" onclick="selectPlayers(2)">2 👥</button>
+            <button class="player-btn" onclick="selectPlayers(3)">3 👥</button>
+            <button class="player-btn" onclick="selectPlayers(4)">4 👥</button>
+        </div>
+        <button class="start-btn" onclick="startGame()">🚀 Mulai Petualangan!</button>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+        <div class="container">
+            <div class="header">
+                <h1>✨ Jelajah Budaya Nusantara ✨</h1>
+                <p id="currentTurn">Giliran: Pemain 1</p>
+            </div>
+            <div id="playerInfo" class="player-info"></div>
+            <div class="board-container">
+                <div id="board" class="board"></div>
+                <button id="diceBtn" class="dice-btn" onclick="rollDice()">
+                    <span id="diceValue" style="font-size:3rem;">⚀</span>
+                    <span>Lempar Dadu!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cardModal" class="modal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <div id="winnerScreen" class="winner-screen">
+        <div class="winner-content" id="winnerContent"></div>
+    </div>
+
+    <script>
+        const soalCards = [
+            {soal: "Rumah Gadang adalah rumah adat dari provinsi?", jawaban: ["Sumatera Barat", "Sumatera Utara", "Riau", "Jambi"], benar: 0, image: "🏛️", penjelasan: "Rumah Gadang adalah rumah adat suku Minangkabau dari Sumatera Barat dengan atap berbentuk tanduk kerbau"},
+            {soal: "Tari Saman berasal dari provinsi?", jawaban: ["Aceh", "Sumatera Utara", "Riau", "Jambi"], benar: 0, image: "🧘", penjelasan: "Tari Saman dari Aceh adalah tarian kelompok yang telah diakui UNESCO sebagai warisan budaya dunia"},
+            {soal: "Pakaian adat Kebaya identik dengan daerah?", jawaban: ["Jawa", "Sumatra", "Kalimantan", "Papua"], benar: 0, image: "👗", penjelasan: "Kebaya adalah pakaian adat khas Jawa yang dikenakan oleh wanita dengan kombinasi kain batik"},
+            {soal: "Rumah Tongkonan adalah rumah adat dari?", jawaban: ["Sulawesi Selatan", "Sulawesi Utara", "Sulawesi Tengah", "Sulawesi Barat"], benar: 0, image: "🏚️", penjelasan: "Rumah Tongkonan adalah rumah adat suku Toraja di Sulawesi Selatan dengan atap melengkung seperti perahu"},
+            {soal: "Tari Kecak berasal dari?", jawaban: ["Bali", "Jawa", "NTB", "NTT"], benar: 0, image: "🎭", penjelasan: "Tari Kecak dari Bali dibawakan oleh puluhan penari pria yang duduk melingkar dan menyanyikan 'cak'"}
+        ];
+
+        const materiCards = [
+            {judul: "Rumah Adat Joglo", isi: "Rumah Joglo adalah rumah adat Jawa Tengah dengan empat tiang utama yang melambangkan empat arah mata angin.", image: "🏛️", icon: "🏠"},
+            {judul: "Tari Jaipong", isi: "Tari Jaipong dari Jawa Barat adalah tarian yang energik dan dinamis dengan gerakan yang lincah.", image: "💃", icon: "🎵"},
+            {judul: "Pakaian Adat Melayu", isi: "Pakaian adat Melayu terdiri dari Baju Kurung untuk wanita dan Baju Teluk Belanga untuk pria.", image: "👔", icon: "🤵"}
+        ];
+
+        let numPlayers = 2;
+        let players = [];
+        let currentPlayerIndex = 0;
+        let isRolling = false;
+        let isMoving = false;
+        const totalSquares = 24;
+        const playerColors = ['#ef4444', '#3b82f6', '#10b981', '#fbbf24'];
+        const playerEmojis = ['🧒', '👧', '🧑', '👦'];
+        const diceSymbols = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+        function selectPlayers(num) {
+            numPlayers = num;
+            document.querySelectorAll('.player-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', [2,3,4][i] === num);
+            });
+        }
+
+        function startGame() {
+            players = Array.from({length: numPlayers}, (_, i) => ({
+                id: i, name: `Pemain ${i + 1}`, position: 0, score: 0,
+                color: playerColors[i], emoji: playerEmojis[i]
+            }));
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            renderBoard();
+            renderPlayerInfo();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            for (let i = 0; i < totalSquares; i++) {
+                const square = document.createElement('div');
+                let type, label, icon;
+                if (i === 0) { type = 'start'; label = 'START'; icon = '🏠'; }
+                else if (i === totalSquares - 1) { type = 'finish'; label = 'FINISH'; icon = '🏆'; }
+                else if ([3, 7, 11, 15, 19, 22].includes(i)) { type = 'soal'; label = 'Soal'; icon = '❓'; }
+                else if ([5, 9, 13, 17, 20].includes(i)) { type = 'materi'; label = 'Materi'; icon = '📖'; }
+                else { type = 'normal'; label = (i + 1).toString(); icon = ''; }
+                square.className = `square ${type}`;
+                square.innerHTML = `<div style="font-size:2rem;">${icon}</div><div>${label}</div>`;
+                square.id = `square-${i}`;
+                board.appendChild(square);
+            }
+            updatePawns();
+        }
+
+        function renderPlayerInfo() {
+            const info = document.getElementById('playerInfo');
+            info.innerHTML = players.map((p, idx) => `
+                <div class="player-card ${idx === currentPlayerIndex ? 'active' : ''}" id="player-${p.id}">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:40px; height:40px; background:${p.color}; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">${p.emoji}</div>
+                        <strong>${p.name}</strong>
+                    </div>
+                    <div>Posisi: ${p.position + 1}/${totalSquares}</div>
+                    <div style="color:#3b82f6; font-weight:bold;">Skor: ${p.score} ⭐</div>
+                </div>
+            `).join('');
+        }
+
+        function updatePawns() {
+            document.querySelectorAll('.player-pawn').forEach(p => p.remove());
+            players.forEach(p => {
+                const square = document.getElementById(`square-${p.position}`);
+                if (square) {
+                    const pawn = document.createElement('div');
+                    pawn.className = 'player-pawn';
+                    pawn.style.background = p.color;
+                    pawn.textContent = p.emoji;
+                    square.appendChild(pawn);
+                }
+            });
+        }
+
+        function rollDice() {
+            if (isRolling || isMoving) return;
+            isRolling = true;
+            document.getElementById('diceBtn').disabled = true;
+            let count = 0;
+            const interval = setInterval(() => {
+                document.getElementById('diceValue').textContent = diceSymbols[Math.floor(Math.random() * 6)];
+                count++;
+                if (count > 10) {
+                    clearInterval(interval);
+                    const value = Math.floor(Math.random() * 6) + 1;
+                    document.getElementById('diceValue').textContent = diceSymbols[value - 1];
+                    isRolling = false;
+                    movePlayer(value);
+                }
+            }, 100);
+        }
+
+        function movePlayer(steps) {
+            isMoving = true;
+            const player = players[currentPlayerIndex];
+            let moved = 0;
+            const interval = setInterval(() => {
+                if (moved < steps && player.position < totalSquares - 1) {
+                    player.position++;
+                    moved++;
+                    updatePawns();
+                } else {
+                    clearInterval(interval);
+                    isMoving = false;
+                    if (player.position >= totalSquares - 1) {
+                        showWinner(player);
+                    } else {
+                        checkSquare(player.position);
+                    }
+                }
+            }, 500);
+        }
+
+        function checkSquare(pos) {
+            if ([3, 7, 11, 15, 19, 22].includes(pos)) {
+                showSoal();
+            } else if ([5, 9, 13, 17, 20].includes(pos)) {
+                showMateri();
+            } else {
+                nextPlayer();
+            }
+        }
+
+        function showSoal() {
+            const card = soalCards[Math.floor(Math.random() * soalCards.length)];
+            const modal = document.getElementById('cardModal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h2 style="color:#3b82f6; margin-bottom:20px;">❓ Kartu Soal</h2>
+                <p style="font-size:1.5rem; font-weight:bold; margin-bottom:20px;">${card.soal}</p>
+                <div id="answers">${card.jawaban.map((j, i) => 
+                    `<button class="answer-btn" onclick="checkAnswer(${i}, ${card.benar}, '${card.image}', '${card.penjelasan}')">${String.fromCharCode(65 + i)}. ${j}</button>`
+                ).join('')}</div>
+            `;
+            modal.classList.add('show');
+        }
+
+        function checkAnswer(selected, correct, img, info) {
+            if (selected === correct) {
+                players[currentPlayerIndex].score += 10;
+            }
+            document.getElementById('modalContent').innerHTML = `
+                <div style="text-align:center;">
+                    <div style="font-size:5rem; margin-bottom:20px;">${img}</div>
+                    <p style="font-size:1.5rem; color:#10b981; font-weight:bold; margin-bottom:15px;">Jawaban Benar!</p>
+                    <p style="font-size:1.1rem; color:#6b7280; margin-bottom:25px;">${info}</p>
+                    <button class="continue-btn" onclick="closeModal()">Lanjut Bermain</button>
+                </div>
+            `;
+        }
+
+        function showMateri() {
+            const card = materiCards[Math.floor(Math.random() * materiCards.length)];
+            document.getElementById('modalContent').innerHTML = `
+                <div style="text-align:center;">
+                    <h2 style="color:#f97316; margin-bottom:20px;">📖 Kartu Materi</h2>
+                    <div style="font-size:4rem; margin-bottom:20px;">${card.icon}</div>
+                    <h3 style="font-size:2rem; margin-bottom:20px;">${card.judul}</h3>
+                    <p style="font-size:1.2rem; color:#6b7280; margin-bottom:25px;">${card.isi}</p>
+                    <div style="font-size:4rem; margin-bottom:20px;">${card.image}</div>
+                    <button class="continue-btn" onclick="closeModal()">Lanjut Bermain</button>
+                </div>
+            `;
+            document.getElementById('cardModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('cardModal').classList.remove('show');
+            nextPlayer();
+        }
+
+        function nextPlayer() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % numPlayers;
+            document.getElementById('currentTurn').textContent = `Giliran: ${players[currentPlayerIndex].name}`;
+            renderPlayerInfo();
+            document.getElementById('diceBtn').disabled = false;
+        }
+
+        function showWinner(winner) {
+            const sorted = [...players].sort((a, b) => b.score - a.score);
+            document.getElementById('winnerContent').innerHTML = `
+                <div style="font-size:6rem; margin-bottom:20px;">🏆</div>
+                <h1 style="font-size:3rem; color:#f97316; margin-bottom:20px;">Selamat!</h1>
+                <div style="background:${winner.color}; color:white; padding:15px 30px; border-radius:20px; font-size:2rem; display:inline-block; margin-bottom:20px;">
+                    ${winner.emoji} ${winner.name}
+                </div>
+                <p style="font-size:1.8rem; font-weight:bold; margin-bottom:30px;">Berhasil Menjelajah Nusantara! 🎉</p>
+                <div style="background:#dbeafe; border-radius:20px; padding:25px; margin-bottom:30px;">
+                    <h3 style="color:#1e40af; margin-bottom:20px;">📊 Skor Akhir:</h3>
+                    ${sorted.map((p, i) => `
+                        <div style="background:white; padding:15px; border-radius:15px; margin:10px 0; display:flex; justify-content:space-between; align-items:center;">
+                            <div style="display:flex; align-items:center; gap:15px;">
+                                <span style="font-size:1.5rem; color:#9ca3af;">#${i+1}</span>
+                                <div style="width:35px; height:35px; background:${p.color}; border-radius:50%; display:flex; align-items:center; justify-content:center;">${p.emoji}</div>
+                                <strong>${p.name}</strong>
+                            </div>
+                            <span style="font-size:1.3rem; color:#3b82f6; font-weight:bold;">${p.score} ⭐</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="start-btn" onclick="location.reload()">🔄 Main Lagi</button>
+            `;
+            document.getElementById('winnerScreen').classList.add('show');
+        }
+    </script>
+</body>
+</html>
